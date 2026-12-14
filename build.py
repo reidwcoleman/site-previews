@@ -3,8 +3,11 @@
 import html, json, pathlib, urllib.parse
 from data import L
 from design import D
+from gen2 import L2, D2
+L=L+L2; D={**D,**D2}
 ROOT=pathlib.Path(__file__).parent; DOCS=ROOT/"docs"
 BASE="https://reidwcoleman.github.io/site-previews"
+OFFER=json.load(open(pathlib.Path(__file__).parent/"offer.json"))
 e=html.escape
 CSS=(ROOT/"site.css").read_text(); JS=(ROOT/"site.js").read_text(); IC=json.load(open(ROOT/"icons.json"))
 def ic(n,c=""): return f'<svg class="i {c}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">{IC[n]}</svg>'
@@ -93,6 +96,14 @@ def sec_visit(b,d,tel):
     hn=f'<p class="hn">{e(b["hnote"])}</p>' if b["hnote"] else ""
     maps="https://www.google.com/maps?output=embed&q="+urllib.parse.quote_plus(b["name"]+" "+b["addr"])
     return f'<section class="visit wrap" id="visit"><div class="rv"><h2>Find us</h2><p class="ad">{e(b["addr"])}</p><p class="live" data-live hidden></p><table>{hrs}</table>{hn}<a class="dirbtn" href="{dirs(b)}">{ic("navigation-arrow")}Get directions</a></div><div class="bz rv mapbox" data-map="{e(maps)}" data-t="Map to {e(b["short"])}"></div></section>'
+def claim_url(b):
+    pl=OFFER["pay_link"]
+    if pl: return pl+"?client_reference_id="+urllib.parse.quote(b["slug"])+"&prefilled_email="+urllib.parse.quote(b["email"])
+    return "mailto:"+OFFER["contact"]+"?subject="+urllib.parse.quote("I want my site: "+b["name"])+"&body="+urllib.parse.quote("Hi Reid, I'd like to keep the site at "+BASE+"/"+b["slug"]+"/ for $"+str(OFFER["price"])+"/month.")
+def claim(b):
+    inc=["The finished site, live on your own address","Hosting, security and your domain name","Edits whenever you ask, usually same day","Your real photos and logo swapped in","Google Business Profile kept up to date"]
+    li="".join(f'<li>{ic("check")}<span>{x}</span></li>' for x in inc)
+    return f'''<section class="claim" id="claim"><div class="wrap cl"><div class="rv"><p class="eye">For the owner of {e(b["short"])}</p><h2>This site is ready to go live.</h2><p class="sub">Keep it for ${OFFER["price"]} a month. No setup fee, no contract, cancel anytime. Want different words, colors or photos first? Just ask and I'll change it.</p></div><div class="bz rv card"><p class="pr"><b>${OFFER["price"]}</b><span>/month</span></p><ul>{li}</ul><a class="btn" href="{claim_url(b)}"><span>Make it mine</span><b class="ic">{ic("arrow-up-right")}</b></a><p class="fine">Questions first? Email <a href="mailto:{OFFER["contact"]}">{OFFER["contact"]}</a>. <a href="{BASE}/plan/">How it works</a></p></div></div></section>'''
 F={k[4:]:v for k,v in globals().items() if k.startswith("sec_")}
 def fonts(d):
     q=lambda f,w:"family="+urllib.parse.quote_plus(f)+w
@@ -118,10 +129,10 @@ def page(b):
 <title>{e(b["name"])} | {e(b["city"])}</title><meta name="description" content="{e(b["sub"])}"><meta property="og:title" content="{e(b["name"])}"><meta property="og:description" content="{e(b["sub"])}"><meta property="og:image" content="{U(him,1200)}"><link rel="icon" href="{fav}">
 <link rel="preconnect" href="https://images.unsplash.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="image" imagesrcset="{SS(him)}" imagesizes="100vw" fetchpriority="high"><link href="https://fonts.googleapis.com/css2?{fonts(d)}&display=swap" rel="stylesheet">
 <style>:root{{--bg:{d["bg"]};--surf:{d["surf"]};--ink:{d["ink"]};--accent:{d["accent"]};--on:{d["on"]};--r:{d["r"]}px;--btn:{d["btn"]};--disp:"{d["disp"]}",Georgia,serif;--body:"{d["body"]}",system-ui,sans-serif;--case:{up}}}h1,h2,h3,.brand,.big,.wm,.stats b{{{dw}}}{CSS}</style></head><body>
-<div class="note">Preview by Reid Coleman, not the official site. Sample photos.</div>
+<div class="note">Preview made for {e(b["short"])} by Reid Coleman, not the official site. Sample photos. <a href="#claim">Make it yours</a></div>
 <div class="navw"><header class="nav"><a class="brand" href="#top">{e(b["short"] if len(b["name"])>24 else b["name"])}</a><nav>{links}</nav>{btn(b,tel,"sm")}<button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button></header></div>
 <div class="ov" hidden>{ov}</div>
-<main id="top">{hero(b,d,tel)}{body}</main>
+<main id="top">{hero(b,d,tel)}{body}{claim(b)}</main>
 <footer><div class="wrap"><div class="wm">{e(b["short"])}</div><div class="fl2"><span>{e(b["addr"])}</span>{f'<a href="{tel}">{e(b["phone"])}</a>' if b["phone"] else ""}<a href="mailto:{e(b["email"])}">{e(b["email"])}</a></div></div></footer>{dock}
 <script>window.BIZ={{h:{hj},tz:"{b["tz"]}"}};{JS}</script></body></html>
 '''

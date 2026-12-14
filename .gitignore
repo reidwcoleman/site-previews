@@ -1,2 +1,8 @@
 .DS_Store
 montage.py
+__pycache__/
+research/*.log
+research/need.json
+research/dbg.mjs
+research/ddgtest.mjs
+research/q0.txt
